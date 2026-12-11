@@ -496,7 +496,65 @@ Based on the supplied source code:
 These limitations describe the current project and should not be interpreted as completed features.
 
 ---
+# Parameters and Collections Documentation
 
+## Parameters
+
+### 1. Path Parameters
+
+Path parameters are dynamic segments inside the request URL used to target a specific collection or document ID.
+
+| Parameter | Where It Appears | Type / Format | Description | Example |
+| :--- | :--- | :--- | :--- | :--- |
+| `:collection` | `/api/:collection` and `/api/:collection/:id` | String (must match an allowed Firestore collection name) | Selects the target Cloud Firestore collection (`movies`, `actors`, `directors`, `genres`, `movieActors`, `reviews`, or `users`). | `GET http://localhost:3000/api/movies` |
+| `:id` | `/api/:collection/:id` | String (numeric document ID such as `"1"`, `"2"`, `"3"`) | Targets a specific document inside `:collection` for reading (`GET`), full update (`PUT`), partial update (`PATCH`), or deletion (`DELETE`). | `GET http://localhost:3000/api/movies/1` |
+
+#### Path Parameter Behavior
+- **Unsupported `:collection`:** Returns `404 Not Found` if `:collection` is not one of the seven allowed collections.
+- **Missing `:id` document:** Returns `404 Not Found` on `GET`, `PUT`, `PATCH`, or `DELETE` if no document with that ID exists in `:collection`.
+
+---
+
+### 2. Query Parameters
+
+Query parameters are optional `key=value` pairs appended after `?` on `GET /api/:collection` requests to filter records.
+
+| Query Parameter | Example URL | Target Collection | Filter Purpose |
+| :--- | :--- | :--- | :--- |
+| `getOscar` | `GET http://localhost:3000/api/movies?getOscar=true` | `movies` | Filters movies by Oscar status (`true` / `false`) |
+| `releaseDate` | `GET http://localhost:3000/api/movies?releaseDate=2024` | `movies` | Filters movies by release year or date |
+| `genreId` | `GET http://localhost:3000/api/movies?genreId=1` | `movies` | Filters movies by genre ID |
+| `directorId` | `GET http://localhost:3000/api/movies?directorId=1` | `movies` | Filters movies by director ID |
+| `movieId` | `GET http://localhost:3000/api/reviews?movieId=1` | `reviews`, `movieActors` | Filters reviews or cast links belonging to a specific movie |
+| `actorId` | `GET http://localhost:3000/api/movieActors?actorId=2` | `movieActors` | Filters cast links by actor ID |
+| `rating` | `GET http://localhost:3000/api/reviews?rating=5` | `reviews` | Filters reviews by rating score |
+| `nationality` | `GET http://localhost:3000/api/actors?nationality=Filipino` | `actors`, `directors` | Filters people by nationality |
+
+---
+
+## Firestore Collections
+
+Cloud Firestore stores data across seven collections using sequential numeric string document IDs (`"1"`, `"2"`, `"3"`, ...).
+
+| Collection | Base Endpoint | Document ID | Key Fields & Types |
+| :--- | :--- | :--- | :--- |
+| **`movies`** | `/api/movies` | `"1"`, `"2"`, ... | `movieId` (number), `title` (string), `releaseDate` (number \| null), `getOscar` (boolean), `genreId` (any \| null), `directorId` (any \| null), `posterData` (string) |
+| **`actors`** | `/api/actors` | `"1"`, `"2"`, ... | `actorId` (number), `firstName` (string), `lastName` (string), `birthyear` (number \| null), `nationality` (string) |
+| **`directors`** | `/api/directors` | `"1"`, `"2"`, ... | `directorId` (number), `firstName` (string), `lastName` (string), `birthyear` (number \| null), `nationality` (string) |
+| **`genres`** | `/api/genres` | `"1"`, `"2"`, ... | `genreId` (number), `genreName` (string), `description` (string) |
+| **`movieActors`** | `/api/movieActors` | `"1"`, `"2"`, ... | `movieActorId` (number), `movieId` (number), `actorId` (number), `characterName` (string) |
+| **`reviews`** | `/api/reviews` | `"1"`, `"2"`, ... | `reviewId` (number), `movieId` (number), `reviewerName` (string), `rating` (number), `comment` (string), `reviewDate` (string) |
+| **`users`** | `/api/users` | `"1"`, `"2"`, ... | `userId` (number), `uid` (string), `displayName` (string), `email` (string), `authMethod` (string), `updatedAt` (timestamp) |
+
+### Collection Summary
+- **`movies`:** Film records, release year, Oscar status, genre/director links, and poster data.
+- **`actors`:** Actor profiles including name, birth year, and nationality.
+- **`directors`:** Director profiles including name, birth year, and nationality.
+- **`genres`:** Genre categories and descriptions.
+- **`movieActors`:** Maps `movieId` and `actorId` with `characterName`.
+- **`reviews`:** Audience ratings, comments, reviewer names, and review dates linked to `movieId`.
+- **`users`:** User profile and authentication metadata with a server timestamp.
+- 
 ## Author
 
 - **Project:** Abanica REST API
